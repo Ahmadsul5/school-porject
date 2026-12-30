@@ -7,9 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Student;
-use App\Models\Admin; 
+use App\Models\Admin;
 use App\Models\Attendance;
 use App\models\Exam;
+use App\Models\Timetable;
+use App\Models\TimetableLesson;
+use Illuminate\Support\Facades\DB;
 
 
 class admincontroller extends Controller
@@ -18,25 +21,25 @@ class admincontroller extends Controller
 
 
 
-public function adminDashboard()
-{
-    $students = Student::latest()->get();
-    $admin = Admin::find(session('user_id'));
-    $todayStudents = Student::whereDate('created_at', today())->count();
-    $examescount = Exam::count();
-    $examsUnPublishedCount = Exam::where('is_published', false)->count();
+    public function adminDashboard()
+    {
+        $students = Student::latest()->get();
+        $admin = Admin::find(session('user_id'));
+        $todayStudents = Student::whereDate('created_at', today())->count();
+        $examescount = Exam::count();
+        $examsUnPublishedCount = Exam::where('is_published', false)->count();
 
-$attendancePercentage = Student::count() > 0
-    ? round(
-        (Attendance::whereDate('date', today())
-            ->where('status', 'present')
-            ->count() / Student::count()) * 100,
-        1
-    )
-    : 0;
+        $attendancePercentage = Student::count() > 0
+            ? round(
+                (Attendance::whereDate('date', today())
+                    ->where('status', 'present')
+                    ->count() / Student::count()) * 100,
+                1
+            )
+            : 0;
 
-    return view('admin.dashboard', compact('students', 'admin', 'todayStudents','attendancePercentage', 'examescount', 'examsUnPublishedCount'));
-}
+        return view('admin.dashboard', compact('students', 'admin', 'todayStudents', 'attendancePercentage', 'examescount', 'examsUnPublishedCount'));
+    }
 
 
 
@@ -45,7 +48,7 @@ $attendancePercentage = Student::count() > 0
 
     public function addStudent()
     {
-            $admin = Admin::find(session('user_id'));
+        $admin = Admin::find(session('user_id'));
 
         return view('admin.add-student', compact('admin'));
     }
@@ -69,7 +72,7 @@ $attendancePercentage = Student::count() > 0
         ]);
 
         $path = $request->file('profile_picture')
-                ?->store('students', 'public');
+            ?->store('students', 'public');
 
         Student::create([
             'name' => $validated['name'],
@@ -86,116 +89,116 @@ $attendancePercentage = Student::count() > 0
         ]);
 
         return redirect('/add-student')->with('success', 'تم إضافة الطالب بنجاح');
-    } 
-
-
-
-
-
-
-public function studentsList()
-{
-    $students = Student::latest()->get();
-    $admin = Admin::find(session('user_id'));
-
-    return view('admin.students-list', compact('students', 'admin'));
-}
-
-
-
-public function destroy($id)
-{
-    Student::findOrFail($id)->delete();
-
-    return redirect()->back()->with('success', 'تم حذف الطالب بنجاح');
-}
-
-
-
-public function editStudent($id)
-{
-    $student = Student::findOrFail($id);
-    $admin = Admin::find(session('user_id'));
-
-    return view('admin.edit-student', compact('student', 'admin'));
-
-
-}
-
-//  مراجعة 
-public function updateStudent(Request $request, $id)
-{
-    $new_student = Student::findOrFail($id);
-
-    $validated = $request->validate([
-        'name' => 'required|min:3|max:20',
-        'email' => 'required|email|unique:students,email,' . $id,
-        'password' => 'nullable|min:8',
-        'student_number' => 'required|unique:students,student_number,' . $id,
-        'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-        'phone' => 'nullable|string|max:20',
-        'address' => 'nullable|string|max:255',
-        'gender' => 'nullable|in:male,female',
-        'date_of_birth' => 'nullable|date',
-        'class' => 'required|string|max:100',
-        'section' => 'required|string|max:100',
-    ]);
-
-    // تحديث كلمة المرور إذا أدخل المدير كلمة مرور جديدة
-    if (!empty($validated['password'])) {
-        $validated['password'] = Hash::make($validated['password']);
-    } else {
-        unset($validated['password']);
     }
 
-    // تحديث الصورة إذا تم رفع صورة جديدة
-    if ($request->hasFile('profile_picture')) {
 
-        if ($new_student->profile_picture) {
-            Storage::disk('public')->delete($new_student->profile_picture);
+
+
+
+
+    public function studentsList()
+    {
+        $students = Student::latest()->get();
+        $admin = Admin::find(session('user_id'));
+
+        return view('admin.students-list', compact('students', 'admin'));
+    }
+
+
+
+    public function destroy($id)
+    {
+        Student::findOrFail($id)->delete();
+
+        return redirect()->back()->with('success', 'تم حذف الطالب بنجاح');
+    }
+
+
+
+    public function editStudent($id)
+    {
+        $student = Student::findOrFail($id);
+        $admin = Admin::find(session('user_id'));
+
+        return view('admin.edit-student', compact('student', 'admin'));
+    }
+
+    //  مراجعة 
+    public function updateStudent(Request $request, $id)
+    {
+        $new_student = Student::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|min:3|max:20',
+            'email' => 'required|email|unique:students,email,' . $id,
+            'password' => 'nullable|min:8',
+            'student_number' => 'required|unique:students,student_number,' . $id,
+            'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
+            'gender' => 'nullable|in:male,female',
+            'date_of_birth' => 'nullable|date',
+            'class' => 'required|string|max:100',
+            'section' => 'required|string|max:100',
+        ]);
+
+        // تحديث كلمة المرور إذا أدخل المدير كلمة مرور جديدة
+        if (!empty($validated['password'])) {
+            $validated['password'] = Hash::make($validated['password']);
+        } else {
+            unset($validated['password']);
         }
 
-        $validated['profile_picture'] = $request->file('profile_picture')
-            ->store('students', 'public');
+        // تحديث الصورة إذا تم رفع صورة جديدة
+        if ($request->hasFile('profile_picture')) {
+
+            if ($new_student->profile_picture) {
+                Storage::disk('public')->delete($new_student->profile_picture);
+            }
+
+            $validated['profile_picture'] = $request->file('profile_picture')
+                ->store('students', 'public');
+        }
+
+        // تحديث بيانات الطالب
+        $new_student->update($validated);
+
+        return redirect('/student-list')->with('success', 'تم تحديث بيانات الطالب بنجاح');
     }
 
-    // تحديث بيانات الطالب
-    $new_student->update($validated);
-
-    return redirect('/student-list')->with('success', 'تم تحديث بيانات الطالب بنجاح');
-}
 
 
+    public function adminClasses()
+    {
+        $students = Student::latest()->get();
+        $admin = Admin::find(session('user_id'));
+        $groups = $students->groupBy(function ($student) {
+            return $student->class . '-' . $student->section;
+        });
 
-public function adminClasses (){
-    $students = Student::latest()->get();
-    $admin = Admin::find(session('user_id'));
-    $groups = $students->groupBy(function ($student) {
-        return $student->class . '-' . $student->section;
-    });
+        return view('admin.classes', compact('admin', "students", "groups"));
+    }
 
-return view ('admin.classes' ,compact('admin', "students", "groups"));
-}
+    public function exams()
+    {
+        $admin = Admin::find(session('user_id'));
+        $exams = Exam::latest()->get();
 
-public function exams (){
-    $admin = Admin::find(session('user_id'));
-    $exams = Exam::latest()->get();
+        return view('admin/exams', compact('admin', 'exams'));
+    }
 
-    return view('admin/exams' ,compact ('admin','exams'));
-}
+    public function storeExams(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'class' => 'required|string|max:255',
+            'section' => 'required|string|max:255',
+            'subject' => 'required|string|max:255',
+            'date' => 'required|date',
+            'max_grade' => 'required|integer|min:1|max:1000',
+        ]);
 
-public function storeExams(Request $request)
-{
-    $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'class' => 'required|string|max:255',
-        'section' => 'required|string|max:255',
-        'subject' => 'required|string|max:255',
-        'date' => 'required|date',
-        'max_grade' => 'required|integer|min:1|max:1000',
-    ]);
-
-    Exam::create([
+        Exam::create([
             'name' => $validated['name'],
             'class' => $validated['class'],
             'section' => $validated['section'],
@@ -204,21 +207,19 @@ public function storeExams(Request $request)
             'max_grade' => $validated['max_grade'],
         ]);
 
-    return redirect()->back()->with('success', 'تم إضافة الامتحان بنجاح');
-}
+        return redirect()->back()->with('success', 'تم إضافة الامتحان بنجاح');
+    }
 
 
     public function publishExam($id)
     {
         $exam = Exam::findOrFail($id);
         $exam->is_published = !$exam->is_published; // Toggle the published status
+        $exam->save();
+        $message = $exam->is_published ? 'تم نشر الامتحان بنجاح' : 'تم إلغاء نشر الامتحان بنجاح';
 
-        
-        $exam->save();  
-        
-        return redirect()->back()->with('success-1', 'تم نشر الامتحان بنجاح');
-        
-}
+        return redirect()->back()->with('success-1', $message);
+    }
 
     public function destroyExam($id)
     {

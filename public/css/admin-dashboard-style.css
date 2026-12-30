@@ -1088,3 +1088,254 @@ label[for="profile_picture"] {
     font-size: 13px;
     font-weight: bold;
 }
+
+
+
+/* ==============================
+   إدارة الجداول الدراسية
+============================== */
+
+.schedule-page {
+    direction: rtl;
+}
+
+.schedule-card {
+    margin-top: 25px;
+}
+
+.schedule-classes {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.class-btn,
+.section-btn {
+    padding: 14px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.class-btn:hover,
+.section-btn:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    background: #eff6ff;
+}
+
+.class-btn.active,
+.section-btn.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+/* الشعب */
+
+.schedule-sections {
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.section-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+
+/* منطقة الجدول */
+
+.schedule-result {
+    margin-top: 25px;
+}
+
+.schedule-result-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.schedule-info {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+/* عدم وجود جدول */
+
+.schedule-empty {
+    text-align: center;
+    padding: 45px 15px;
+}
+
+.empty-icon {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.schedule-empty h3 {
+    color: #1e293b;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.schedule-empty p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.schedule-create-btn,
+.schedule-save-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.schedule-create-btn:hover,
+.schedule-save-btn:hover {
+    background: #1d4ed8;
+}
+
+/* إدخال الجدول */
+
+.schedule-editor {
+    margin-top: 20px;
+}
+
+.schedule-editor-head {
+    margin-bottom: 20px;
+}
+
+.schedule-editor-head h3 {
+    font-size: 17px;
+    color: #1e293b;
+    margin-bottom: 7px;
+}
+
+.schedule-editor-head span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.schedule-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.schedule-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.schedule-table th,
+.schedule-table td {
+    padding: 12px 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.schedule-table thead th {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.schedule-table tbody th {
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 14px;
+    min-width: 90px;
+}
+
+.schedule-table td input {
+    width: 100%;
+    min-width: 105px;
+    padding: 10px 7px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    outline: none;
+    text-align: center;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.schedule-table td input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px #dbeafe;
+}
+
+.schedule-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 22px;
+}
+
+/* إخفاء العناصر */
+
+[hidden] {
+    display: none !important;
+}
+
+/* الشاشات الصغيرة */
+
+@media (max-width: 768px) {
+
+    .schedule-classes {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section-buttons {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .schedule-empty {
+        padding: 30px 10px;
+    }
+.schedule-delete-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.schedule-delete-btn:hover {
+    background: #bb2d3b;
+}
+
+.schedule-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.schedule-actions form {
+    margin: 0;
+}
+
+
+
+
+}

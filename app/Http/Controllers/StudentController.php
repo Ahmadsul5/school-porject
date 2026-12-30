@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Student;
 use App\Models\Exam;
+use App\Models\Timetable;
 
 class StudentController extends Controller
 {
@@ -30,11 +31,7 @@ class StudentController extends Controller
         return view('student.student-attendance', compact('student_info'));
     }
 
-    public function studentSchedule()
-    {
-        $student_info = Student::find(session('user_id'));
-        return view('student.student-schedule', compact('student_info'));
-    }
+
 
     public function studentGrades()
     {
@@ -67,7 +64,27 @@ class StudentController extends Controller
         return view('student.student-fees', compact('student_info'));
     }
 
+public function studentSchedule()
+{
+    $student_info = Student::findOrFail(session('user_id'));
 
+    $timetable = Timetable::with('lessons')
+        ->where('class', $student_info->class)
+        ->where('section', $student_info->section)
+        ->first();
+
+    $days = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس',
+    ];
+
+    $lessons = $timetable
+        ? $timetable->lessons->keyBy(function ($lesson) {
+            return $lesson->day . '-' . $lesson->period;
+        })
+        : collect();
+
+    return view('student.student-schedule', compact('student_info','timetable','days','lessons'
+    ));
+}
 
 
 }

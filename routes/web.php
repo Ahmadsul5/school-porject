@@ -11,6 +11,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\admincontroller;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\schedualController;
 
 Route::get('/', function () {
     return view('login');
@@ -44,6 +45,13 @@ Route::middleware(['user.type:admin'])->group(function () {
     
     Route::get('/exam/{id}/edit', [admincontroller::class, 'editExam']);
     Route::put('/exam/{id}', [admincontroller::class, 'updateExam']);
+
+    Route::get('/schedual', [schedualController::class, 'Schedule']);
+    Route::get('/schedule/create', [schedualController::class, 'addSchedule']);
+    Route::post('/schedule', [schedualController::class, 'storeSchedule']);
+    Route::get('/schedule/{id}/edit', [schedualController::class, 'editSchedule']);
+    Route::put('/schedule/{id}', [schedualController::class, 'updateSchedule']);
+    Route::delete('/schedule/{id}', [schedualController::class, 'deleteSchedule']);
 });
 
 
